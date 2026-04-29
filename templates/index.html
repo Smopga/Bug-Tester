@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Datei Security Scanner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Statische Datei-Pruefung</p>
+          <h1>Datei Security Scanner</h1>
+          <p class="lede">Lade Code, Archive, Dokumente oder Binaries hoch und erhalte links die gefundenen Risiken, rechts passende Fix-Vorschlaege.</p>
+        </div>
+        <div class="status-strip" aria-label="Unterstuetzte Dateitypen">
+          <span>Python</span>
+          <span>EXE/DLL</span>
+          <span>JS/TS</span>
+          <span>PHP</span>
+          <span>Office/PDF</span>
+          <span>ZIP/JAR/APK</span>
+          <span>Config</span>
+        </div>
+      </section>
+
+      <section class="upload-panel">
+        <form action="{{ url_for('scan') }}" method="post" enctype="multipart/form-data">
+          <label class="drop-zone" for="files">
+            <input id="files" name="files" type="file" multiple>
+            <span class="drop-icon">+</span>
+            <span class="drop-title">Dateien auswaehlen</span>
+            <span class="drop-meta">Mehrfachauswahl, max. 64 MB pro Anfrage</span>
+          </label>
+          <button class="scan-button" type="submit">Scannen</button>
+        </form>
+      </section>
+
+      {% if results %}
+        <section class="results">
+          {% for result in results %}
+            <article class="result-card">
+              <header class="result-header">
+                <div>
+                  <p class="file-type">{{ result.file_type }} / {{ result.extension }}</p>
+                  <h2>{{ result.filename }}</h2>
+                  <p class="hash">SHA-256: {{ result.sha256 }}</p>
+                </div>
+                <div class="score" style="--score: {{ result.score }}%">
+                  <strong>{{ result.score }}</strong>
+                  <span>Score</span>
+                </div>
+              </header>
+
+              <div class="meta-row">
+                <span>{{ result.size_label }}</span>
+                <span>{{ result.findings|length }} Befund(e)</span>
+              </div>
+
+              <div class="finding-grid">
+                <div class="column">
+                  <h3>Schwachstellen</h3>
+                  {% if result.findings %}
+                    <div class="stack">
+                      {% for finding in result.findings %}
+                        <section class="finding severity-{{ finding.severity }}">
+                          <div class="finding-top">
+                            <span>{{ finding.severity }}</span>
+                            {% if finding.line %}<small>Zeile {{ finding.line }}</small>{% endif %}
+                          </div>
+                          <h4>{{ finding.title }}</h4>
+                          <p>{{ finding.detail }}</p>
+                          {% if finding.evidence %}
+                            <code>{{ finding.evidence }}</code>
+                          {% endif %}
+                        </section>
+                      {% endfor %}
+                    </div>
+                  {% else %}
+                    <p class="empty-state">Keine typischen Muster gefunden.</p>
+                  {% endif %}
+                </div>
+
+                <div class="column fix-column">
+                  <h3>Fix</h3>
+                  {% if result.findings %}
+                    <div class="stack">
+                      {% for finding in result.findings %}
+                        <section class="fix severity-{{ finding.severity }}">
+                          <span>{{ finding.title }}</span>
+                          <p>{{ finding.fix }}</p>
+                        </section>
+                      {% endfor %}
+                    </div>
+                  {% else %}
+                    <p class="empty-state">Weiterhin manuell pruefen: Abhaengigkeiten, Berechtigungen, Signaturen und Laufzeit-Konfiguration.</p>
+                  {% endif %}
+                </div>
+              </div>
+
+              {% if result.notes %}
+                <div class="notes">
+                  {% for note in result.notes %}
+                    <span>{{ note }}</span>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </section>
+      {% endif %}
+    </main>
+  </body>
+</html>

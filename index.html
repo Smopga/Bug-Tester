@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Datei Security Scanner</title>
+    <link rel="stylesheet" href="static/styles.css">
+    <script src="static/app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="scanner-workbench" aria-labelledby="page-title">
+        <div class="intro">
+          <p class="eyebrow">GitHub-Pages-ready - kein Server</p>
+          <h1 id="page-title">Datei Security Scanner</h1>
+          <p class="lede">Dateien bleiben im Browser. Der Scanner prueft Code, Configs, Archive, Binaries, Dokumente, Keys und Logs statisch auf typische Schwachstellen.</p>
+        </div>
+
+        <form class="upload-tool" id="scan-form">
+          <label class="drop-zone" id="drop-zone" for="file-input">
+            <input id="file-input" type="file" multiple>
+            <span class="drop-symbol">+</span>
+            <span class="drop-title">Dateien auswaehlen oder ablegen</span>
+            <span class="drop-meta" id="file-summary">Python, DLL, EXE, ZIP, PDF, Office, YAML, JSON, APK, JAR, Keys, Logs und vieles mehr</span>
+          </label>
+          <div class="tool-actions">
+            <button class="primary-button" id="scan-button" type="submit">Scannen</button>
+            <button class="ghost-button" id="clear-button" type="button">Leeren</button>
+            <button class="ghost-button" id="export-button" type="button" disabled>JSON-Report</button>
+          </div>
+        </form>
+
+        <div class="summary-band is-hidden" id="summary" aria-live="polite"></div>
+      </section>
+
+      <section class="results" id="results" aria-live="polite"></section>
+
+      <section class="format-matrix" aria-labelledby="format-title">
+        <div>
+          <p class="eyebrow">Format-Abdeckung</p>
+          <h2 id="format-title">Viele Formate, eine statische Analyse</h2>
+        </div>
+        <div class="format-groups" id="format-groups"></div>
+      </section>
+
+      <noscript>
+        <section class="noscript-message">
+          JavaScript muss aktiv sein, weil die Pruefung ohne Server direkt im Browser laeuft.
+        </section>
+      </noscript>
+    </main>
+  </body>
+</html>
